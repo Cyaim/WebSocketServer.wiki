@@ -156,8 +156,25 @@ $sysctl-p
 ```
 
 
+# Final
+
+Regardless of the type of reflective attack, its attack methods have the following characteristics:
+
+1. High traffic: Attackers send large amounts of data (request messages) to the target server or network, causing it to exceed its normal processing capacity
+2. Large scale and difficult to identify: Attackers operate hundreds or thousands of attack nodes (also known as "bots" or "botnets") to form large-scale attacks, and it is difficult for attack nodes to identify common features (attack traffic and normal traffic appear almost identical)
+3. Clear and indiscriminate attack: The purpose of the attack is usually to make the target server or network unavailable, and all open ports of the target server will be attacked
+4. Continuity: Attack behavior can last for hours or even days
 
 
+It is difficult to achieve absolute prevention of DDoS attacks purely from a technical perspective, after all, websites like Github can only "lie flat" when facing DDoS attacks. Currently, the mainstream solution is basically solved by "adding money", such as stacking hardware, building software, stacking bandwidth, and so on.
+
+Traffic filtering and cleaning: Use professional DDoS protection equipment or services provided by cloud computing vendors to monitor, filter, and clean traffic in real-time, identify and block abnormal traffic
+Intrusion Detection and Defense: Deploy Intrusion Detection Systems (IDS) and Intrusion Prevention Systems (IPS) to monitor and analyze network traffic in real-time, identify and block abnormal traffic
+1. Increase bandwidth and resources: Increase network bandwidth and server resources to enhance the system's ability to resist high traffic attacks
+2. ISP: Cooperate with Internet Service Providers (ISPs) to jointly prevent DDoS attacks
+3. CDN: Use CDN to distribute traffic as much as possible and minimize the impact of attacks on critical businesses/services
+4. Flow restriction: Restricting network traffic in critical business/services
+5. Call the police: Use the power of national justice to sanction them
 
 
 
