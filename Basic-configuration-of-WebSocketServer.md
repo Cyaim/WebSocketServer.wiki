@@ -72,8 +72,44 @@ Key:EndPoint name, Value: SemaphoreSlim Object
 When waiting for the endpoint task to complete, SemanticSlim will be automatically called WaitAsync().
 
 ### 16. Event
+1. BeforeConnectionEvent
+```CSharp
+delegate Task<bool> BeforeConnectionHandler(HttpContext context, WebSocketRouteOption webSocketOptions, string channel, ILogger<WebSocketRouteMiddleware> logger)
+```
+The prototype of the event delegation is as above.
+context is the HttpContext object when entering middleware.
+channel is equivalent to context.Request.Path.
+
+Returning false in the event will prevent the establishment of a connection.
+
+2. DisconnectedEvent
+```CSharp
+delegate Task DisconnectedHandler(HttpContext context, WebSocketRouteOption webSocketOptions, string channel, ILogger<WebSocketRouteMiddleware> logger);
+```
+
+Similar to BeforeConnectionEvent.
 
 
+### 17. DefaultRequestJsonSerializerOptions
+The default Json configuration used by the processing program when handling requests.
+
+```CSharp
+new JsonSerializerOptions
+{
+    PropertyNameCaseInsensitive = true,
+    WriteIndented = false
+}
+```
+
+### 18. DefaultResponseJsonSerializerOptions
+The default Json configuration used by the processing program to handle responses
+```CSharp
+new JsonSerializerOptions
+{
+    PropertyNameCaseInsensitive = true,
+    WriteIndented = false
+}
+```
 
 
 
