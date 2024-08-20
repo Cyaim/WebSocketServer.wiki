@@ -41,7 +41,7 @@ Assembly prefix for Watch [WebSocket],Default:The Controllers folder of this ass
 For example, in the example, it defaults to Cyanim WebSocketServer.Example.Controllers， You can modify it to Cyaim at will WebSocketServer.Example.WebSocketEndPoints.
 
 ### 9. IsDevelopment
-This attribute is true when the value of the environment variable ASPNETCORE-INVIRONMENT is Development.
+This attribute is true when the value of the environment variable ASPNETCORE_ENVIRONMENT is Development.
 When this attribute is true, the response body will contain error information.
 
 ### 10. MaxRequestReceiveDataLimit
@@ -49,6 +49,32 @@ This attribute represents the upper limit of the volume of a single client reque
 Exceeding the upper limit, this request will end directly.
 
 ### 11. AllowSameConnectionIdAccess
+This property indicates whether multiple connections are allowed for one ConnectId (ConnectId refers to the Id obtained from HttpContext.Connection. Id).Default to true.
+
+### 12. MaxConnectionLimit
+This attribute represents the maximum connection limit, which will reject connections if it exceeds the indicated value, but it will not override Kestrel's configuration.
+> How to configure Kestrel? Please read:https://learn.microsoft.com/zh-cn/aspnet/core/fundamentals/servers/kestrel/options?view=aspnetcore-8.0#maximum-client-connections
+
+### 13. EnableForwardTaskSyncProcessingMode
+Indicate whether to perform synchronous processing of requests. If true, the target of each websocket request will wait for processing to complete (ensuring response order). If parallel processing of the target is required for websocket requests, false. Default to false.
+
+
+### 14. MaxConnectionParallelForwardLimit
+> This is at the connection level
+
+Limit the maximum number of tasks forwarded per connection. If it is null, it means unrestricted.
+
+### 15. MaxEndPointParallelForwardLimit
+> This is at the endpoint level
+
+Limit the maximum number of tasks forwarded by each endpoint.
+Key:EndPoint name, Value: SemaphoreSlim Object
+When waiting for the endpoint task to complete, SemanticSlim will be automatically called WaitAsync().
+
+### 16. Event
+
+
+
 
 
 
