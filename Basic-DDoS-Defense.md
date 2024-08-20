@@ -45,5 +45,121 @@ SYN Flood mainly attacks TCP's semi connected queue, so the most important preve
 1. The TCP connection on the server will be in SYN-RECEIVED state
 2. The key to viewing TCP semi open connections lies in the SYN-RECEIVEN status of the connection
 
+### 1. Configure iptable
+
+First, identify the packets with abnormal status, and then manually limit or set direct packet loss handling.
+
+Firstly, we use the netstat command to identify the packets with status SYN-RECEIVID, and then analyze the abnormal packets within them.
+
+```unix
+# - n means not resolving the name
+# - p represents displaying the process to which the connection belongs
+$ netstat -n -p | grep SYN_RECV
+
+# Discovered a large number of SYN-RECV connections with a source IP address of 192.168.0.2
+...
+tcp 0 0 192.168.0.30:80 192.168.0.2:12503 SYN_RECV -
+tcp 0 0 192.168.0.30:80 192.168.0.2:13502 SYN_RECV -
+tcp 0 0 192.168.0.30:80 192.168.0.2:15256 SYN_RECV -
+tcp 0 0 192.168.0.30:80 192.168.0.2:18117 SYN_RECV -
+...
+
+```
+After identifying the source IP address of the abnormal packet, to solve the problem of SYN Flood attack, simply discard the relevant packet and use the iptables command.
+
+```unix 
+$ iptables -I INPUT -s 192.168.0.2 -p tcp -j REJECT
+```
+Of course, attackers do not attack with a single source IP address, so the source IP address in SYN Flood attacks is not fixed. In this case, manually limiting a single IP address may not be suitable (of course, the above command operations can also be converted into automated scripts). In addition, it can also be achieved by limiting the rate of SYN packets.
+
+```unix
+# Limit SYN concurrency to once per second
+$ iptables -A INPUT -p tcp --syn -m limit --limit 1/s -j ACCEPT
+
+# Limit the number of new connections established by a single IP within 60 seconds to 10
+$ iptables -I INPUT -p tcp --dport 80 --syn -m recent --name SYN_FLOOD --update --seconds 60 --hitcount 10 -j REJECT
+```
+Although the above method can limit SYN Flood attacks initiated by a single attack source IP address, it may be ineffective if the attacker launches a large-scale (botnet) SYN Flood attack.
+
+> Because in the event of a large-scale SYN Flood attack, server administrators may not be able to SSH login (SSH is also based on TCP) to the server, let alone execute the relevant commands mentioned above, unless a monitor, keyboard, and mouse are plugged in for configuration.
+
+### 2. Increase the capacity of the semi connected queue
+Linux View Default Half Connection Queue Capacity:
+```unix
+# Note: This value may vary in different distributions and Linux versions
+$ sysctl net.ipv4.tcp_max_syn_backlog
+
+net.ipv4.tcp_max_syn_backlog = 512
+```
+
+For example, increasing the capacity of the semi connected queue to 65535:
+```unix
+$ sysctl -w net.ipv4.tcp_max_syn_backlog=65535
+```
+
+### 3. Reduce the number of automatic retries by the kernel when the SYN-RECV connection fails
+
+When Linux fails to check the SYN-RECV status of a connection, the kernel automatically retries:
+```unix
+$ sysctl net.ipv4.tcp_synack_retries
+
+net.ipv4.tcp_synack_retries = 5
+```
+Reduce the number of automatic retries to 1:
+```unix
+$ sysctl-w net.ipv4.tcp_unack_restries=1
+```
+
+### 4. Direct refusal
+If you can't handle the massive demand for truth, just refuse directly.
+```unix
+$ sysctl net.ipv4.tcp_abort_on_overflow
+
+net.ipv4.tcp_abort_on_overflow = 0
+```
+
+Enable connection rejection
+```unix
+sysctl -w net.ipv4.tcp_abort_on_overflow=1
+```
+
+### 5. TCP SYN Cookies
+In the default TCP three-way handshake process, TCP SYN Cookies send SYN packets from the client to the server. After receiving them, the server should reply with a SYN+ACK packet and enter the SYN-RECV state to wait for the client's ACK confirmation. However, if an attacker sends a large number of SYN packets to the server without replying with an ACK confirmation, the server's semi connection queue will be full and unable to accept normal new connections.
+
+TCP SYN Cookies are a method specifically designed to defend against SYN Flood attacks. SYN Cookies calculate a hash value (SHA1) based on a TCP connection quadruple (including source address, source port, destination address, destination port) and an encrypted seed (such as system startup time), which is called a cookie.
+
+Cookie is used as a sequence number to respond to SYN+ACK packets and release the connection state. After the client sends the last ACK of the three-way handshake, the server will calculate (reverse) this hash value again to confirm that it is the last SYN+ACK response packet returned, and then enter the TCP connection state.
+
+> After enabling TCP SYN cookies, there is no need to maintain a semi connected state, and naturally there is no longer a capacity limitation issue with the semi connected queue.
+
+Enable TCP SYN Cookies:
+```unix
+# Temporary configuration, configuration will be lost after restart
+$ sysctl -w net.ipv4.tcp_syncookies=1
+
+net.ipv4.tcp_syncookies = 1
+```
+> After enabling TCP syncookies, the kernel option (half connection capacity) net.ipv4.tcpmax_styn_macklog becomes invalid.
+
+If the configuration needs to be permanently implemented, it should be written to the/etc/sysctl.conf file:
+
+```unix
+$ vi /etc/sysctl.conf
+
+# Modify the corresponding configuration
+net.ipv4.tcp_syncookies=1
+net.ipv4.tcp_inack_retrys=1
+net.ipv4.tcp_maxsyn_backlog=1024
+
+# Effective immediately
+$sysctl-p
+```
+
+
+
+
+
+
+
 
 
