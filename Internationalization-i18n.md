@@ -15,6 +15,12 @@ The language file name must conform to System The name conventions for Globaliza
 
 The key in JSON is a static read-only field in Class "Cyaim.WebSocketServer.Infrastructure.I18nText" that is not marked with the [JsonIgnore]. If all or part of the language configuration has been modified, I18nText.UpdateI18nText() method updates the running language text.
 
+```CSharp
+I18nText.UpdateI18nText("zh-CN");
+// Or
+I18nText.UpdateI18nText("../i18n/zh-CN.json");
+
+```
 
 
 
